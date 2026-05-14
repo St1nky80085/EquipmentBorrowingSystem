@@ -1,0 +1,84 @@
+@model IEnumerable<EquipmentBorrowingSystem.Models.BorrowRecord>
+@{
+    ViewData["Title"] = "Borrow Records";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-list-ul me-2"></i>Borrow Records</h2>
+    <a href="/Borrowing/Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Add New
+    </a>
+</div>
+
+<!-- Search & Filter -->
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="text" name="searchString" class="form-control" placeholder="Search by equipment or borrower..." value="@ViewBag.SearchString" />
+    </div>
+    <div class="col-md-3">
+        <select name="statusFilter" class="form-select">
+            <option value="">-- All Statuses --</option>
+            <option value="Borrowed"  selected="@(ViewBag.StatusFilter == "Borrowed")">Borrowed</option>
+            <option value="Returned"  selected="@(ViewBag.StatusFilter == "Returned")">Returned</option>
+            <option value="Overdue"   selected="@(ViewBag.StatusFilter == "Overdue")">Overdue</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Search</button>
+        <a href="/Borrowing/Index" class="btn btn-outline-secondary ms-1"><i class="bi bi-x"></i> Clear</a>
+    </div>
+</form>
+
+<!-- Records Table -->
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Equipment Name</th>
+                        <th>Borrower Name</th>
+                        <th>Borrow Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No records found.</td>
+                        </tr>
+                    }
+                    @foreach (var record in Model)
+                    {
+                        <tr>
+                            <td>@record.BorrowId</td>
+                            <td><i class="bi bi-tools me-1 text-secondary"></i>@record.EquipmentName</td>
+                            <td>@record.BorrowerName</td>
+                            <td>@record.BorrowDate.ToString("MMM dd, yyyy")</td>
+                            <td>@record.DueDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <span class="badge status-badge-@record.Status">@record.Status</span>
+                            </td>
+                            <td class="text-center">
+                                <a href="/Borrowing/Details/@record.BorrowId" class="btn btn-sm btn-info text-white" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="/Borrowing/Edit/@record.BorrowId" class="btn btn-sm btn-warning" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="/Borrowing/Delete/@record.BorrowId" class="btn btn-sm btn-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

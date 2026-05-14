@@ -1,0 +1,74 @@
+@model EquipmentBorrowingSystem.Models.BorrowRecord
+@{
+    ViewData["Title"] = "Edit Record";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-pencil me-2"></i>Edit Borrow Record #@Model.BorrowId</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="BorrowId" />
+
+                    <div class="mb-3">
+                        <label asp-for="EquipmentName" class="form-label fw-semibold"></label>
+                        <input asp-for="EquipmentName" class="form-control" />
+                        <span asp-validation-for="EquipmentName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="BorrowerName" class="form-label fw-semibold"></label>
+                        <input asp-for="BorrowerName" class="form-control" />
+                        <span asp-validation-for="BorrowerName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BorrowDate" class="form-label fw-semibold"></label>
+                            <input asp-for="BorrowDate" class="form-control" type="date" />
+                            <span asp-validation-for="BorrowDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DueDate" class="form-label fw-semibold"></label>
+                            <input asp-for="DueDate" class="form-control" type="date" />
+                            <span asp-validation-for="DueDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Status" class="form-label fw-semibold"></label>
+                        <select asp-for="Status" class="form-select">
+                            <option value="Borrowed">Borrowed</option>
+                            <option value="Returned">Returned</option>
+                            <option value="Overdue">Overdue</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Remarks" class="form-label fw-semibold">Remarks (optional)</label>
+                        <textarea asp-for="Remarks" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-save me-1"></i>Update Record
+                        </button>
+                        <a href="/Borrowing/Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

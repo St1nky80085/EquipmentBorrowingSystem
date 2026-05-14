@@ -1,0 +1,41 @@
+@model EquipmentBorrowingSystem.Models.BorrowRecord
+@{
+    ViewData["Title"] = "Record Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-eye me-2"></i>Borrow Record Details</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr><th width="40%">Record ID</th><td>@Model.BorrowId</td></tr>
+                    <tr><th>Equipment Name</th><td>@Model.EquipmentName</td></tr>
+                    <tr><th>Borrower Name</th><td>@Model.BorrowerName</td></tr>
+                    <tr><th>Borrow Date</th><td>@Model.BorrowDate.ToString("MMMM dd, yyyy")</td></tr>
+                    <tr><th>Due Date</th><td>@Model.DueDate.ToString("MMMM dd, yyyy")</td></tr>
+                    <tr>
+                        <th>Status</th>
+                        <td><span class="badge status-badge-@Model.Status fs-6">@Model.Status</span></td>
+                    </tr>
+                    <tr><th>Remarks</th><td>@(string.IsNullOrEmpty(Model.Remarks) ? "None" : Model.Remarks)</td></tr>
+                </table>
+
+                <div class="d-flex gap-2">
+                    <a href="/Borrowing/Edit/@Model.BorrowId" class="btn btn-warning">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                    <a href="/Borrowing/Delete/@Model.BorrowId" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </a>
+                    <a href="/Borrowing/Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
