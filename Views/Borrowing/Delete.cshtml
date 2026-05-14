@@ -17,8 +17,8 @@
 
                 <table class="table table-bordered">
                     <tr><th>ID</th><td>@Model.BorrowId</td></tr>
-                    <tr><th>Equipment</th><td>@Model.EquipmentName</td></tr>
-                    <tr><th>Borrower</th><td>@Model.BorrowerName</td></tr>
+                    <tr><th>Equipment</th><td>@Model.Equipment?.EquipmentName</td></tr>
+                    <tr><th>Borrower</th><td>@Model.Borrower?.BorrowerName</td></tr>
                     <tr><th>Borrow Date</th><td>@Model.BorrowDate.ToString("MMM dd, yyyy")</td></tr>
                     <tr><th>Due Date</th><td>@Model.DueDate.ToString("MMM dd, yyyy")</td></tr>
                     <tr><th>Status</th><td><span class="badge status-badge-@Model.Status">@Model.Status</span></td></tr>

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using EquipmentBorrowingSystem.Data;
 using EquipmentBorrowingSystem.Models;
@@ -14,16 +15,28 @@ namespace EquipmentBorrowingSystem.Controllers
             _context = context;
         }
 
+        // Helper: populate dropdowns for Equipment and Borrower
+        private void PopulateDropdowns(object? selectedEquipment = null, object? selectedBorrower = null)
+        {
+            ViewBag.EquipmentList = new SelectList(_context.Equipments.OrderBy(e => e.EquipmentName),
+                                                   "EquipmentId", "EquipmentName", selectedEquipment);
+            ViewBag.BorrowerList  = new SelectList(_context.Borrowers.OrderBy(b => b.BorrowerName),
+                                                   "BorrowerId",  "BorrowerName",  selectedBorrower);
+        }
+
         // GET: Borrowing/Index
         public async Task<IActionResult> Index(string searchString, string statusFilter)
         {
-            var records = _context.BorrowRecords.AsQueryable();
+            var records = _context.BorrowRecords
+                .Include(r => r.Equipment)
+                .Include(r => r.Borrower)
+                .AsQueryable();
 
             if (!string.IsNullOrEmpty(searchString))
             {
                 records = records.Where(r =>
-                    r.EquipmentName.Contains(searchString) ||
-                    r.BorrowerName.Contains(searchString));
+                    r.Equipment!.EquipmentName.Contains(searchString) ||
+                    r.Borrower!.BorrowerName.Contains(searchString));
             }
 
             if (!string.IsNullOrEmpty(statusFilter))
@@ -42,15 +55,19 @@ namespace EquipmentBorrowingSystem.Controllers
         {
             if (id == null) return NotFound();
 
-            var record = await _context.BorrowRecords.FirstOrDefaultAsync(r => r.BorrowId == id);
-            if (record == null) return NotFound();
+            var record = await _context.BorrowRecords
+                .Include(r => r.Equipment)
+                .Include(r => r.Borrower)
+                .FirstOrDefaultAsync(r => r.BorrowId == id);
 
+            if (record == null) return NotFound();
             return View(record);
         }
 
         // GET: Borrowing/Create
         public IActionResult Create()
         {
+            PopulateDropdowns();
             return View();
         }
 
@@ -61,11 +78,36 @@ namespace EquipmentBorrowingSystem.Controllers
         {
             if (ModelState.IsValid)
             {
+                var equipmentName = record.EquipmentName.Trim();
+                var equipment = await _context.Equipments
+                    .FirstOrDefaultAsync(e => e.EquipmentName == equipmentName);
+
+                if (equipment == null)
+                {
+                    equipment = new Equipment { EquipmentName = equipmentName, IsAvailable = false };
+                    _context.Equipments.Add(equipment);
+                    await _context.SaveChangesAsync();
+                }
+
+                var borrowerName = record.BorrowerName.Trim();
+                var borrower = await _context.Borrowers
+                    .FirstOrDefaultAsync(b => b.BorrowerName == borrowerName);
+
+                if (borrower == null)
+                {
+                    borrower = new Borrower { BorrowerName = borrowerName };
+                    _context.Borrowers.Add(borrower);
+                    await _context.SaveChangesAsync();
+                }
+
+                record.EquipmentId = equipment.EquipmentId;
+                record.BorrowerId = borrower.BorrowerId;
                 _context.Add(record);
                 await _context.SaveChangesAsync();
                 TempData["Success"] = "Borrow record added successfully!";
                 return RedirectToAction(nameof(Index));
             }
+            PopulateDropdowns(record.EquipmentId, record.BorrowerId);
             return View(record);
         }
 
@@ -74,9 +116,15 @@ namespace EquipmentBorrowingSystem.Controllers
         {
             if (id == null) return NotFound();
 
-            var record = await _context.BorrowRecords.FindAsync(id);
+            var record = await _context.BorrowRecords
+                .Include(r => r.Equipment)
+                .Include(r => r.Borrower)
+                .FirstOrDefaultAsync(r => r.BorrowId == id);
             if (record == null) return NotFound();
 
+            record.EquipmentName = record.Equipment?.EquipmentName ?? string.Empty;
+            record.BorrowerName = record.Borrower?.BorrowerName ?? string.Empty;
+            PopulateDropdowns(record.EquipmentId, record.BorrowerId);
             return View(record);
         }
 
@@ -91,6 +139,30 @@ namespace EquipmentBorrowingSystem.Controllers
             {
                 try
                 {
+                    var equipmentName = record.EquipmentName.Trim();
+                    var equipment = await _context.Equipments
+                        .FirstOrDefaultAsync(e => e.EquipmentName == equipmentName);
+
+                    if (equipment == null)
+                    {
+                        equipment = new Equipment { EquipmentName = equipmentName, IsAvailable = false };
+                        _context.Equipments.Add(equipment);
+                        await _context.SaveChangesAsync();
+                    }
+
+                    var borrowerName = record.BorrowerName.Trim();
+                    var borrower = await _context.Borrowers
+                        .FirstOrDefaultAsync(b => b.BorrowerName == borrowerName);
+
+                    if (borrower == null)
+                    {
+                        borrower = new Borrower { BorrowerName = borrowerName };
+                        _context.Borrowers.Add(borrower);
+                        await _context.SaveChangesAsync();
+                    }
+
+                    record.EquipmentId = equipment.EquipmentId;
+                    record.BorrowerId = borrower.BorrowerId;
                     _context.Update(record);
                     await _context.SaveChangesAsync();
                     TempData["Success"] = "Borrow record updated successfully!";
@@ -103,6 +175,7 @@ namespace EquipmentBorrowingSystem.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
+            PopulateDropdowns(record.EquipmentId, record.BorrowerId);
             return View(record);
         }
 
@@ -111,9 +184,12 @@ namespace EquipmentBorrowingSystem.Controllers
         {
             if (id == null) return NotFound();
 
-            var record = await _context.BorrowRecords.FirstOrDefaultAsync(r => r.BorrowId == id);
-            if (record == null) return NotFound();
+            var record = await _context.BorrowRecords
+                .Include(r => r.Equipment)
+                .Include(r => r.Borrower)
+                .FirstOrDefaultAsync(r => r.BorrowId == id);
 
+            if (record == null) return NotFound();
             return View(record);
         }
 

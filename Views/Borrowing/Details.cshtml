@@ -13,8 +13,8 @@
             <div class="card-body">
                 <table class="table table-bordered">
                     <tr><th width="40%">Record ID</th><td>@Model.BorrowId</td></tr>
-                    <tr><th>Equipment Name</th><td>@Model.EquipmentName</td></tr>
-                    <tr><th>Borrower Name</th><td>@Model.BorrowerName</td></tr>
+                    <tr><th>Equipment Name</th><td>@Model.Equipment?.EquipmentName</td></tr>
+                    <tr><th>Borrower Name</th><td>@Model.Borrower?.BorrowerName</td></tr>
                     <tr><th>Borrow Date</th><td>@Model.BorrowDate.ToString("MMMM dd, yyyy")</td></tr>
                     <tr><th>Due Date</th><td>@Model.DueDate.ToString("MMMM dd, yyyy")</td></tr>
                     <tr>
